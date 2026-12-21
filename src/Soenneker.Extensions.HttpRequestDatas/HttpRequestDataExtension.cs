@@ -98,7 +98,16 @@ public static class HttpRequestDataExtension
 
     private static bool ContainsWhitespace(ReadOnlySpan<char> value)
     {
-        foreach (char character in value)
+        ReadOnlySpan<char> remaining = value;
+        if (remaining.Length >= 8)
+        {
+            int first = remaining.IndexOfAnyExceptInRange('!', '~');
+            if (first < 0)
+                return false;
+            remaining = remaining[first..];
+        }
+
+        foreach (char character in remaining)
         {
             if (char.IsWhiteSpace(character))
                 return true;

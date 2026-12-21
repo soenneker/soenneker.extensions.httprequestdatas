@@ -33,12 +33,22 @@ public static class HttpRequestDataExtension
             return false;
 
         // Pick first non-empty value (no LINQ).
-        foreach (string v in values)
+        if (values is string[] { Length: 1 } single)
         {
-            if (!string.IsNullOrWhiteSpace(v))
+            if (string.IsNullOrWhiteSpace(single[0]))
+                return false;
+
+            authHeaderBacking = single[0];
+        }
+        else
+        {
+            foreach (string v in values)
             {
-                authHeaderBacking = v;
-                break;
+                if (!string.IsNullOrWhiteSpace(v))
+                {
+                    authHeaderBacking = v;
+                    break;
+                }
             }
         }
 
